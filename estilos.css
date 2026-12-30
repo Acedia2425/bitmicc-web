@@ -108,6 +108,14 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amarillo);outlin
 .puntos button:disabled{opacity:.25;cursor:default}
 .puntos svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
+/* WhatsApp: flotante en el margen derecho; al pasar el mouse muestra el texto */
+.whatsapp{position:fixed;right:9px;bottom:18px;z-index:19;display:flex;align-items:center;height:50px;border:2px solid var(--negro);border-radius:25px;background:#25d366;color:var(--negro);font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 4px 14px rgb(0 0 0/.22)}
+.whatsapp svg{width:46px;height:46px;padding:10px;fill:currentColor;flex:none}
+.whatsapp span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s,padding .25s}
+.whatsapp:focus-visible{border-radius:25px;outline-color:var(--negro);box-shadow:0 0 0 3px #fff}
+@media(hover:hover){.whatsapp:hover span{max-width:110px;padding-left:18px}}
+.whatsapp:focus-visible span{max-width:110px;padding-left:18px}
+
 /* Página de soporte */
 .soporte .slide{--bg:var(--petroleo);--fg:#fff}
 .soporte .dentro{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6vw;align-items:center}
@@ -184,7 +192,8 @@ html.slides{scroll-snap-type:y mandatory}
   #contacto .hueco{order:-1}
   .cabecera .hueco{width:84px;height:92px}
   #clientes{padding-bottom:18px}
-  .pie{padding-block:28px}
+  .pie{padding-block:28px 84px}
+  .whatsapp{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
   .pie ul{margin-left:0}
   .soporte .arte{max-height:26vh}
 }
