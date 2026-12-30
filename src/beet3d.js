@@ -10,9 +10,9 @@ const PI2 = Math.PI * 2, mezcla = (a, b, t) => a + (b - a) * t, suave = t => t *
 const POSES = {
   llave:    { giro: -.32, d: [-.35, -.62, -.25, -1.6, 0, 1.5], i: [0, .8, -.15, -1.85, 0, 1.3], alto: 4.15, ancho: 3.1, vuelo: 0, inclina: 0, mira: .1, obj: { llave: 1 } },
   equipo:   { giro: .22 + PI2, d: [-.35, -.62, -.25, -1.6, 0, 1.5], i: [-.6, .8, -.55, .6, 0, .2], alto: 4.15, ancho: 4.5, x: -.62, vuelo: 0, inclina: 0, mira: .3, obj: { llave: 1, equipo: 1 } },
-  software: { giro: -.12 + PI2, d: [-.75, -.42, -.95, -.1, 0, .35], i: [-.75, .42, -.95, .1, 0, .35], alto: 4.3, ancho: 4.7, vuelo: .22, inclina: .05, mira: 0, obj: { software: 1 } },
+  software: { giro: -.12 + PI2, d: [-.75, -.42, -.95, -.1, 0, .35], i: [-.75, .42, -.95, .1, 0, .35], alto: 4.3, ancho: 4.9, vuelo: .22, inclina: .05, mira: 0, obj: { software: 1 } },
   web:      { giro: .28 + PI2 * 2, d: [0, -.8, -.15, 1.85, 0, 1.3], i: [-.55, 1.0, -.35, .4, 0, .15], alto: 4.4, ancho: 4.7, x: -.85, vuelo: .3, inclina: .1, mira: .32, obj: { web: 1 } },
-  escudo:   { giro: -.25 + PI2 * 2, d: [-.4, -.85, -.1, -1.75, 0, .9], i: [-.65, .3, -1.0, -.5, 0, 1.2], alto: 4.15, ancho: 3.1, vuelo: 0, inclina: 0, mira: 0, obj: { escudo: 1 } },
+  escudo:   { giro: -.25 + PI2 * 2, d: [-.4, -.85, -.1, -1.75, 0, .9], i: [-.13, .3, -1.0, -.3, 0, 1.5], alto: 4.15, ancho: 3.1, vuelo: 0, inclina: 0, mira: 0, obj: { escudo: 1 } },
   vuela:    { giro: -.45 + PI2 * 3, d: [.2, -.5, -.3, -.2, 0, .6], i: [-.2, 1.35, -.1, 1.25, 0, .05], alto: 4.3, ancho: 3.4, vuelo: .25, inclina: .16, mira: -.1, obj: {} },
   saluda:   { giro: .3 + PI2 * 3, d: [0, -.8, -.15, 1.85, 0, 1.3], i: [-.2, 1.25, -.1, 1.4, 0, .02], alto: 4.15, ancho: 3.1, vuelo: 0, inclina: 0, mira: .1, obj: {} },
 };
@@ -42,7 +42,7 @@ export function iniciar({ alListo } = {}) {
   }
 
   const recta = new Quaternion().setFromEuler(new Euler(-.12, 0, .16)), giroMano = new Quaternion();
-  const claro = new Color(0xfbc21a), tinta = new Color(0x0d191b), act = {}; let t = null, puntero = 0, punteroY = 0, mx = 0, my = 0;
+  const claro = new Color(0xfbc21a), tinta = new Color(0x0d191b), act = {}; let t = null, asentada = document.readyState === 'complete', puntero = 0, punteroY = 0, mx = 0, my = 0;
   const objetivo = y => {
     let i = 0; while (i < paradas.length - 1 && y >= paradas[i + 1].ini) i++;
     const p = paradas[i], q = paradas[i + 1];
@@ -51,7 +51,7 @@ export function iniciar({ alListo } = {}) {
 
   function dibujar(ms, dt) {
     const y = scrollY, meta = objetivo(y);
-    t = t === null ? meta : mezcla(t, meta, 1 - Math.exp(-dt * 9)); if (Math.abs(meta - t) < .0005) t = meta;
+    t = t === null || !asentada ? meta : mezcla(t, meta, 1 - Math.exp(-dt * 9)); if (Math.abs(meta - t) < .0005) t = meta;
     const i = tope(Math.floor(t), 0, paradas.length - 1), P = paradas[i], Q = paradas[Math.min(i + 1, paradas.length - 1)], f = suave(tope(t - i, 0, 1)), viaje = Math.sin(f * Math.PI);
     const a = P.pose, c = Q.pose, seg = ms / 1000, m = k => mezcla(a[k] || 0, c[k] || 0, f), num = (k, n) => mezcla(a[k][n], c[k][n], f);
     // Dentro de una sección más alta que la ventana, BeeT se mueve con ella
@@ -81,8 +81,9 @@ export function iniciar({ alListo } = {}) {
     b.agarre.position.set(0, 0, .15).applyQuaternion(b.agarre.quaternion); b.agarre.position.y -= .1;
     for (const [n, o] of Object.entries(b.objetos)) {
       const e = mezcla(a.obj[n] || 0, c.obj[n] || 0, a.obj[n] && c.obj[n] ? f : a.obj[n] ? tope(f * 2.6, 0, 1) : tope(f * 2.6 - 1.6, 0, 1)); // aparecen al llegar, no a mitad del giro
-      o.visible = e > .01; o.scale.setScalar(Math.max(e, .001));
-      o.children.forEach((h, j) => { if (h.userData.y) h.position.y = h.userData.y + Math.sin(seg * 1.4 + j * 1.9) * .045; });
+      o.visible = e > .01; const tam = Math.max(e, .001), pantallas = o.children.filter(h => h.userData.y);
+      if (!pantallas.length) o.scale.setScalar(tam);
+      pantallas.forEach((h, j) => { h.scale.setScalar(tam); h.position.y = h.userData.y + Math.sin(seg * 1.4 + j * 1.9) * .045; }); // cada una crece en su lugar
     }
     b.agarre.visible = b.objetos.llave.visible; b.brazos.d.abierta.visible = !b.agarre.visible;
     const aleteo = Math.sin(seg * mezcla(3, 34, flota)) * mezcla(.05, .24, flota);
@@ -94,6 +95,8 @@ export function iniciar({ alListo } = {}) {
     gl.render(escena, camara);
   }
 
+  // Mientras la página termina de cargar (y salta a su sección), BeeT ya está en su lugar en vez de volar hasta allá
+  if (!asentada) addEventListener('load', () => { medir(); setTimeout(() => { asentada = true; }, 300); });
   let antes = 0, cuadro = 0;
   const ciclo = ms => {
     cuadro = requestAnimationFrame(ciclo);

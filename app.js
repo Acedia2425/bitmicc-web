@@ -73,12 +73,13 @@
   // Desplazamiento suave solo después de cargar, para que un enlace directo (#contacto) abra en su sitio
   addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('listo'), 200));
 
-  // BeeT en 3D. Si el equipo no puede (sin WebGL) o la persona pidió menos movimiento, quedan las ilustraciones.
-  const hay3d = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
-  if ($('.hueco') && !quieto.matches && hay3d()) {
-    const raiz = document.documentElement; raiz.classList.add('tres-d');
-    const cargar = () => import('./beet3d.js?v=12').then(m => m.iniciar({ alListo: () => raiz.classList.add('beet-listo') })).catch(e => { console.warn('BeeT 3D no disponible:', e); raiz.classList.remove('tres-d', 'beet-listo'); });
-    document.readyState === 'complete' ? cargar() : addEventListener('load', cargar);
+  // BeeT en 3D. La página ya marcó `tres-d` antes de pintarse; si aquí algo falla, vuelven las ilustraciones.
+  const raiz = document.documentElement, modulo = $('link[rel=modulepreload]');
+  if (raiz.classList.contains('tres-d')) {
+    const sin3d = e => { console.warn('BeeT 3D no disponible:', e); raiz.classList.remove('tres-d', 'beet-listo'); $('.beet3d')?.remove(); };
+    const hay3d = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+    hay3d() ? Promise.all([import(modulo.href), new Promise(r => requestAnimationFrame(() => setTimeout(r)))]) // primero se pinta el texto
+      .then(([m]) => m.iniciar({ alListo: () => raiz.classList.add('beet-listo') })).catch(sin3d) : sin3d('sin WebGL');
   }
 
   // Menú móvil

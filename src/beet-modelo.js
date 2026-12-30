@@ -241,11 +241,11 @@ export function crearBeet() {
   const objetos = { llave: llave(agarre), escudo: escudo(torso), equipo: grupo(cuerpo), software: grupo(cuerpo), web: grupo(cuerpo) };
   objetos.escudo.position.set(.34, 1.28, .78); objetos.escudo.rotation.set(-.06, .12, 0);
   const pone = (o, p, r) => { o.position.set(...p); o.rotation.set(...r); o.userData.y = p[1]; return o; };
-  pone(pantalla(objetos.equipo, 1.25, .86, dibujos.equipo), [1.6, 2.02, .42], [0, -.42, 0]);
-  pone(pantalla(objetos.software, 1.4, 1.05, dibujos.codigo), [-1.52, 2.45, .15], [0, .42, .03]);
-  pone(pantalla(objetos.software, 1.05, .74, dibujos.datos), [1.5, 3.02, -.1], [0, -.4, -.03]);
+  pone(pantalla(objetos.equipo, 1.25, .86, dibujos.equipo), [1.6, 2.02, .32], [0, -.42, 0]);
+  pone(pantalla(objetos.software, 1.4, 1.05, dibujos.codigo), [-1.7, 2.45, .15], [0, .42, .03]);
+  pone(pantalla(objetos.software, 1.05, .74, dibujos.datos), [1.56, 3.02, 0], [0, -.4, -.03]);
   pone(pantalla(objetos.software, .95, .7, dibujos.modulos), [1.42, 1.42, .35], [0, -.45, .02]);
-  pone(pantalla(objetos.web, 1.95, 1.4, dibujos.web), [1.62, 1.75, .3], [0, -.36, .02]);
+  pone(pantalla(objetos.web, 1.95, 1.4, dibujos.web), [1.74, 1.65, .2], [0, -.36, .02]);
   const sombra = new Mesh(new CircleGeometry(1, 48), mat.sombra); sombra.rotation.x = -Math.PI / 2; sombra.position.y = .012; sombra.scale.set(1.15, .62, 1); raiz.add(sombra);
   return { raiz, cuerpo, torso, cuello, cabeza, ojos, antenas, alas, brazos, piernas, objetos, agarre, sombra };
 }
