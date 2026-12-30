@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soporte TI Capital Inteligente | BitMicc</title>
+<meta name="description" content="Abre un ticket de soporte TI con BitMicc: problemas con equipos, conectividad, software y activación de productos.">
+<link rel="canonical" href="https://bitmicc.com/soporte-ti-capital-inteligente/">
+<meta name="theme-color" content="#1e484d">
+<link rel="icon" href="../img/logo.png">
+<link rel="stylesheet" href="../estilos.css">
+</head>
+<body class="soporte">
+<header class="barra">
+  <a class="marca" href="../index.html"><img src="../img/logo.png" width="40" height="40" alt="">BitMicc</a>
+</header>
+<main class="slide" id="soporte">
+  <div class="dentro">
+    <div class="texto">
+      <h1 style="font-size:clamp(36px,4.6vw,66px)">Abre un ticket de soporte</h1>
+      <p class="intro">Soporte TI para el equipo de Capital Inteligente. Cuéntanos qué pasa y te contactaremos a la brevedad.</p>
+      <img class="arte" src="../img/beet-llave.webp" width="833" height="1063" alt="BeeT con una llave inglesa">
+    </div>
+    <form data-asunto="Ticket Capital Inteligente" novalidate>
+      <label class="ancho">Tipo de soporte
+        <select id="tipo" name="Tipo de soporte" required><option value="">Elige tu requerimiento</option><option>Problemas con el PC/Notebook</option><option>Internet o conectividad</option><option>Configuración de software</option><option>Activación de productos (Windows, Office)</option><option>Otro</option></select></label>
+      <label class="ancho">Explícanos el problema o requerimiento<textarea id="problema" name="Problema" rows="4" required></textarea></label>
+      <label class="ancho">Nombre y apellido<input id="nombre" name="Nombre" autocomplete="name" required></label>
+      <label>Correo<input id="correo" name="Correo" type="email" autocomplete="email" required></label>
+      <label>Teléfono<input id="telefono" name="Teléfono" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required></label>
+      <p class="ancho">¿Tienes una captura de pantalla? Adjúntala en el correo antes de enviarlo.</p>
+      <button class="boton claro ancho" type="submit">Preparar ticket</button>
+      <p class="aviso ancho" role="status"></p>
+    </form>
+  </div>
+</main>
+<script src="../app.js"></script>
+</body>
+</html>
