@@ -2,15 +2,21 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const barra = $('.barra'), menu = $('#menu'), abrir = $('.abrir'), puntos = $('.puntos');
 
+  const slides = $$('.slide[id]'), quieto = matchMedia('(prefers-reduced-motion:reduce)'), movil = matchMedia('(max-width:760px)');
+  let actual = 0;
+
   // La barra copia los colores de la sección que tiene debajo; los puntos, los de la sección central
   const pintar = (el, sec) => { const c = getComputedStyle(sec); for (const v of ['--bg', '--fg']) el.style.setProperty(v, c.getPropertyValue(v)); };
-  const slides = $$('.slide[id]');
   const actualizar = () => {
     const en = y => slides.findLast(s => s.getBoundingClientRect().top <= y) || slides[0];
-    pintar(barra, en(barra.offsetHeight / 2));
-    const medio = en(innerHeight / 2);
-    if (puntos) pintar(puntos, medio);
+    const arriba = en(barra.offsetHeight / 2), medio = en(innerHeight / 2);
+    actual = slides.indexOf(medio);
+    medio.classList.add('vista');
+    pintar(barra, arriba);
+    if (!puntos) return;
+    pintar(puntos, movil.matches ? arriba : medio);
     for (const a of $$('.puntos a, #menu a')) a.hash === '#' + medio.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    for (const b of $$('[data-paso]', puntos)) b.disabled = !slides[actual + Number(b.dataset.paso)];
   };
   if (slides.length) {
     let pedido = 0;
@@ -18,10 +24,62 @@
     addEventListener('scroll', alMover, { passive: true });
     addEventListener('resize', alMover);
     actualizar();
+    if (puntos && !quieto.matches) document.documentElement.classList.add('anima');
+  }
+
+  // Cambiar de pantalla con las flechas de la página o del teclado
+  const ir = n => {
+    const modo = quieto.matches ? 'auto' : 'smooth';
+    if (n >= slides.length) scrollTo({ top: document.documentElement.scrollHeight, behavior: modo });
+    else slides[Math.max(n, 0)].scrollIntoView({ behavior: modo });
+  };
+  const avanzar = dir => {
+    const r = slides[actual].getBoundingClientRect();
+    ir(dir < 0 && r.top < -2 ? actual : actual + dir); // desde el pie se vuelve primero a la última pantalla
+  };
+  // Lo que falta por ver de la sección actual en esa dirección (solo si es más alta que la ventana)
+  const resto = dir => {
+    const r = slides[actual].getBoundingClientRect();
+    return r.height <= innerHeight + 2 ? 0 : dir > 0 ? r.bottom - innerHeight : -r.top;
+  };
+  if (puntos) {
+    for (const b of $$('[data-paso]', puntos)) b.onclick = () => avanzar(Number(b.dataset.paso));
+
+    // Rueda y trackpad: un gesto, una pantalla. La inercia del trackpad (deltas que bajan) no cuenta como gesto nuevo.
+    let enViaje = false, ultimo = 0, fuerza = 0, reloj;
+    const llegar = () => { clearTimeout(reloj); enViaje = false; };
+    addEventListener('scrollend', llegar);
+    addEventListener('wheel', e => {
+      const dir = Math.sign(e.deltaY), f = Math.abs(e.deltaY);
+      if (e.ctrlKey || e.shiftKey || !dir || Math.abs(e.deltaX) > f) return;
+      if (e.target.closest?.('select') || (e.target.matches?.('textarea') && e.target.scrollHeight > e.target.clientHeight + 2)) return;
+      if (!enViaje && resto(dir) > 2) return;
+      e.preventDefault();
+      const nuevo = e.timeStamp - ultimo > 140 || f > fuerza * 1.3 || f >= 100;
+      ultimo = e.timeStamp; fuerza = f;
+      if (enViaje || !nuevo || f < 4) return;
+      enViaje = true; reloj = setTimeout(llegar, 1000);
+      avanzar(dir);
+    }, { passive: false });
+
+    addEventListener('keydown', e => {
+      const paso = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!paso || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,select,textarea')) return;
+      if (resto(paso) > 2) return; // sección alta: se recorre con normalidad
+      e.preventDefault(); avanzar(paso);
+    });
   }
 
   // Desplazamiento suave solo después de cargar, para que un enlace directo (#contacto) abra en su sitio
   addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('listo'), 200));
+
+  // BeeT en 3D. Si el equipo no puede (sin WebGL) o la persona pidió menos movimiento, quedan las ilustraciones.
+  const hay3d = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+  if ($('.hueco') && !quieto.matches && hay3d()) {
+    const raiz = document.documentElement; raiz.classList.add('tres-d');
+    const cargar = () => import('./beet3d.js?v=10').then(m => m.iniciar({ alListo: () => raiz.classList.add('beet-listo') })).catch(e => { console.warn('BeeT 3D no disponible:', e); raiz.classList.remove('tres-d', 'beet-listo'); });
+    document.readyState === 'complete' ? cargar() : addEventListener('load', cargar);
+  }
 
   // Menú móvil
   const cerrar = () => { menu.classList.remove('abierto'); abrir.setAttribute('aria-expanded', 'false'); };
@@ -31,26 +89,10 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('abierto')) { cerrar(); abrir.focus(); } });
   }
 
-  // Selector de servicios
-  const tabs = $$('[role=tab]');
-  const elegir = t => tabs.forEach(x => {
-    const si = x === t;
-    x.setAttribute('aria-selected', String(si)); x.tabIndex = si ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')).hidden = !si;
-  });
-  tabs.forEach((t, i) => {
-    t.onclick = () => elegir(t);
-    t.onkeydown = e => {
-      const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (n === undefined) return;
-      e.preventDefault(); const d = tabs[(n + tabs.length) % tabs.length]; elegir(d); d.focus();
-    };
-  });
-
   // Los botones de cotizar dejan elegido el motivo
   for (const a of $$('[data-motivo]')) a.addEventListener('click', () => { $('#motivo').value = a.dataset.motivo; });
 
-  // Formularios: arman un correo con los datos. Al pasar a WordPress se reemplazan por el formulario de Jetpack.
+  // Formularios: arman un correo con los datos. Con un servidor, aquí iría el envío directo.
   const DESTINO = 'contacto@bitmicc.com';
   for (const f of $$('form')) f.addEventListener('submit', e => {
     e.preventDefault();

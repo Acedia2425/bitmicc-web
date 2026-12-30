@@ -1,0 +1,11 @@
+{
+  "name": "bitmicc-web",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/beet3d.js --bundle --minify --format=esm --target=es2020 --outfile=beet3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}
