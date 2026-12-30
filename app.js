@@ -77,7 +77,7 @@
   const hay3d = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
   if ($('.hueco') && !quieto.matches && hay3d()) {
     const raiz = document.documentElement; raiz.classList.add('tres-d');
-    const cargar = () => import('./beet3d.js?v=10').then(m => m.iniciar({ alListo: () => raiz.classList.add('beet-listo') })).catch(e => { console.warn('BeeT 3D no disponible:', e); raiz.classList.remove('tres-d', 'beet-listo'); });
+    const cargar = () => import('./beet3d.js?v=12').then(m => m.iniciar({ alListo: () => raiz.classList.add('beet-listo') })).catch(e => { console.warn('BeeT 3D no disponible:', e); raiz.classList.remove('tres-d', 'beet-listo'); });
     document.readyState === 'complete' ? cargar() : addEventListener('load', cargar);
   }
 

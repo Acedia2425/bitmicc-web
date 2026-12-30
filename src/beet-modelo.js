@@ -88,13 +88,27 @@ function ala(padre, l, a, circuito) {
 }
 
 function mano(padre) {
-  const g = grupo(padre, 0, -.46, 0), dedos = [];
-  pieza(bola(.155), mat.negro, g, { e: [1, 1.05, .8], p: [0, -.04, 0] });
+  const g = grupo(padre, 0, -.46, 0), abierta = grupo(g), dedos = [];
+  pieza(bola(.155), mat.negro, abierta, { e: [1, 1.05, .8], p: [0, -.04, 0] });
   for (const x of [-.09, 0, .09]) {
-    const d = grupo(g, x, -.14, 0); pieza(new CapsuleGeometry(.052, .13, 6, 14), mat.negro, d, { p: [0, -.08, 0] }); dedos.push(d);
+    const d = grupo(abierta, x, -.14, 0); pieza(new CapsuleGeometry(.052, .13, 6, 14), mat.negro, d, { p: [0, -.08, 0] }); dedos.push(d);
   }
-  const pulgar = grupo(g, 0, -.02, .06); pieza(new CapsuleGeometry(.052, .12, 6, 14), mat.negro, pulgar, { p: [0, -.09, .02] });
-  return { g, dedos, pulgar };
+  const pulgar = grupo(abierta, 0, -.02, .06); pieza(new CapsuleGeometry(.052, .12, 6, 14), mat.negro, pulgar, { p: [0, -.09, .02] });
+  return { g, abierta, dedos, pulgar };
+}
+// Puño cerrado alrededor de un mango vertical que pasa por el origen: palma detrás, dedos por delante.
+function puno(padre) {
+  const g = grupo(padre), dedo = (pts, r) => {
+    pieza(tubo(pts, r, 28), mat.negro, g);
+    for (const p of [pts[0], pts.at(-1)]) pieza(bola(r, 16, 12), mat.negro, g, { p });
+  };
+  pieza(bola(.165), mat.negro, g, { p: [-.01, 0, -.15], e: [1, 1.12, .62] });
+  [.13, .043, -.043, -.13].forEach((y, i) => {
+    const s = i === 3 ? .92 : 1; // meñique algo más corto
+    dedo([[-.1, y, -.13], [-.15 * s, y, -.03], [-.12 * s, y, .075], [-.02, y, .115], [.075 * s, y, .095]], .05 * s);
+  });
+  dedo([[.08, .02, -.14], [.142, .07, -.05], [.135, .15, .035], [.07, .215, .085]], .052);
+  return g;
 }
 function brazo(padre, lado) {
   const hombro = grupo(padre, lado * .5, 1.82, 0);
@@ -222,9 +236,9 @@ export function crearBeet() {
     arriba.rotation.set(0, .32, .72); abajo.rotation.set(0, .4, -.06); ala(arriba, 1.5, .52, true); ala(abajo, .95, .36, false); return { arriba, abajo };
   });
   const brazos = { d: brazo(torso, -1), i: brazo(torso, 1) }, piernas = { d: pierna(cuerpo, -1), i: pierna(cuerpo, 1) };
-  // Objetos
-  const objetos = { llave: llave(brazos.d.g), escudo: escudo(torso), equipo: grupo(cuerpo), software: grupo(cuerpo), web: grupo(cuerpo) };
-  objetos.llave.position.set(0, -.1, .03);
+  // Objetos. La llave va dentro del puño; con otra cosa en la mano se usa la mano abierta.
+  const agarre = grupo(brazos.d.g); puno(agarre);
+  const objetos = { llave: llave(agarre), escudo: escudo(torso), equipo: grupo(cuerpo), software: grupo(cuerpo), web: grupo(cuerpo) };
   objetos.escudo.position.set(.34, 1.28, .78); objetos.escudo.rotation.set(-.06, .12, 0);
   const pone = (o, p, r) => { o.position.set(...p); o.rotation.set(...r); o.userData.y = p[1]; return o; };
   pone(pantalla(objetos.equipo, 1.25, .86, dibujos.equipo), [1.6, 2.02, .42], [0, -.42, 0]);
@@ -233,6 +247,6 @@ export function crearBeet() {
   pone(pantalla(objetos.software, .95, .7, dibujos.modulos), [1.42, 1.42, .35], [0, -.45, .02]);
   pone(pantalla(objetos.web, 1.95, 1.4, dibujos.web), [1.62, 1.75, .3], [0, -.36, .02]);
   const sombra = new Mesh(new CircleGeometry(1, 48), mat.sombra); sombra.rotation.x = -Math.PI / 2; sombra.position.y = .012; sombra.scale.set(1.15, .62, 1); raiz.add(sombra);
-  return { raiz, cuerpo, torso, cuello, cabeza, ojos, antenas, alas, brazos, piernas, objetos, sombra };
+  return { raiz, cuerpo, torso, cuello, cabeza, ojos, antenas, alas, brazos, piernas, objetos, agarre, sombra };
 }
 export { Color };
