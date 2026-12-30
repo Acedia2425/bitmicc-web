@@ -66,7 +66,7 @@ h3{font-size:clamp(24px,2.3vw,34px);letter-spacing:-.02em;line-height:1.12}
 
 /* 5 Clientes */
 #clientes .dentro{display:grid;gap:clamp(28px,5vh,56px)}
-.logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px clamp(16px,2.6vw,44px)}
+.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px clamp(16px,2.6vw,44px)}
 .logos>*{display:grid;grid-template-rows:clamp(96px,20vh,170px) auto;gap:14px;justify-items:center;text-align:center;text-decoration:none;font-size:16px;line-height:1.25}
 .logos a:hover span{text-decoration:underline}
 .logos img{align-self:center;max-height:clamp(90px,17vh,150px);width:auto;transition:transform .2s}
@@ -184,7 +184,8 @@ html.slides{scroll-snap-type:y mandatory}
   .lista dt{font-size:16px}.lista dd{font-size:15px;line-height:1.35}
   .intro{font-size:17px}
   .motivos{gap:14px 18px}.motivos h3{font-size:18px;margin-bottom:4px}.motivos p{line-height:1.4}
-  .logos{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .logos{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .logos>*{grid-column:span 2}.logos>:nth-child(4){grid-column:2/span 2} /* 3 arriba y 2 centrados abajo */
   .logos>*{grid-template-rows:68px auto;gap:6px;font-size:14px}.logos img{max-height:68px}
   .socio{grid-template-columns:minmax(0,1fr);border-radius:18px}.socio .boton{justify-self:start}
   #contacto .par{grid-template-rows:clamp(150px,25vh,230px) auto}
